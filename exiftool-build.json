@@ -2,18 +2,18 @@
     "schemaVersion": 1,
     "package": {
         "name": "@colorhythm/exiftool-wasm",
-        "version": "1.0.11"
+        "version": "1.0.12"
     },
     "upstream": {
-        "version": "13.66",
-        "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.66.tar.gz",
-        "sha256": "be9c8de50a16c122b19737d3793db9c4b8846aaaa6443f75ad358e3b405e3acc",
-        "revision": "6585aa948d4b757314e915ab942a3735130536da"
+        "version": "13.67",
+        "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.67.tar.gz",
+        "sha256": "ba74e26326d4db376c06a3496db4f53bf28d99e17c8209bcc10c1431d5901437",
+        "revision": "7bc31d0e8fd8054cc1879d037b0a6703d29c4711"
     },
     "build": {
         "perlVersion": "5.42.0",
-        "runUrl": "https://github.com/colorhythm/exiftool-wasm/actions/runs/47679248134",
-        "sourceRevision": "19f13f80aeea97822756a1cbbc952b0709e6632d",
+        "runUrl": "https://github.com/colorhythm/exiftool-wasm/actions/runs/48154064779",
+        "sourceRevision": "6577b2f7a1a58c8a68b1471d1b28d7e8d577df90",
         "zeroperlRevision": "3ade6d9a77ce56c5937b8b5a59cfa47cf2f2069c",
         "zeroperlTsRevision": "cff13783e6e3f4b4f0d79860f47742c87ec6e30d"
     },
@@ -21,19 +21,19 @@
         "script": {
             "path": "src/exiftool",
             "bytes": 179954,
-            "sha256": "5ba9d68712685f96e719ab6e43288e34e654f3dd23bce3c7b2413a721e5f1823"
+            "sha256": "006fdd304ce09db31439baec218c431a5b508bcba4d229d4b4c4f5a7fa459323"
         },
         "wasm": {
             "path": "src/zeroperl/zeroperl.wasm",
-            "bytes": 27808936,
-            "sha256": "74f7fe54d518444a8965785dfdbd1b9583c94f6ac4675bc5d52f5e4f2acad64e"
+            "bytes": 27810029,
+            "sha256": "1fbf4db5e5193f33fd2b244e883ce57fbb848e3ab31125374d71debdae19e2e5"
         }
     },
     "distribution": [
         {
             "path": "dist/esm/index.js",
             "bytes": 452251,
-            "sha256": "0da2737857039afb6b2984d392e01f2d16c1024e29c607f24c089f60920e9a6c"
+            "sha256": "a15bfce10afb8ee86843b116a810fed97b54d4cf83da2f0b719bd9977fa1422d"
         },
         {
             "path": "dist/esm/types/index.d.ts",
@@ -101,9 +101,9 @@
             "sha256": "6595e44411b5b94a48345d9ed9c33424462be6dc31201f018cfb416b02f13a54"
         },
         {
-            "path": "dist/esm/zeroperl-s4hdd4jt.wasm",
-            "bytes": 27808936,
-            "sha256": "74f7fe54d518444a8965785dfdbd1b9583c94f6ac4675bc5d52f5e4f2acad64e"
+            "path": "dist/esm/zeroperl-kahfs9b9.wasm",
+            "bytes": 27810029,
+            "sha256": "1fbf4db5e5193f33fd2b244e883ce57fbb848e3ab31125374d71debdae19e2e5"
         }
     ]
 }
