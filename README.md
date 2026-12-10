@@ -20,7 +20,7 @@
 # @colorhythm/exiftool-wasm
 
 <!-- exiftool-version:start -->
-Built with **ExifTool 13.67** · wrapper **1.0.12**.
+Built with **ExifTool 13.68** · wrapper **1.0.13**.
 <!-- exiftool-version:end -->
 
 [ExifTool](https://exiftool.org) powered by WebAssembly to extract and write metadata from files in browsers and Node.js environments using [zeroperl](https://github.com/colorhythm/zeroperl).
