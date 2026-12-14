@@ -1,5 +1,13 @@
 {
     "perlVersion": "5.42.0",
+    "reviewedRetag": {
+        "archiveSha256": "5924f8d1c12f1ac2327eaa0fc59516506d3ae14fdaf5e691b025a0946c2453ef",
+        "observedRevision": "a0eb57a5eb9f043bd67530fec6efece88931bb64",
+        "packageVersion": "1.0.13",
+        "publishedIntegrity": "sha512-kw8SCp3hx9a9pXQ7M/Yp2iDlcKASMR8wPpyqgclqxFOQk8524AXlVABeXkdIfHaUaHNtyfqvufCgAokSBodq7A==",
+        "recordedRevision": "1cef14ec900a945ee20867c5c409ea2b6dd85481",
+        "upstreamVersion": "13.68"
+    },
     "zeroperl": "3ade6d9a77ce56c5937b8b5a59cfa47cf2f2069c",
     "zeroperlTs": "cff13783e6e3f4b4f0d79860f47742c87ec6e30d"
 }
