@@ -80,6 +80,21 @@ Rerun from the new main revision. Do not force-push the candidate over unrelated
 work. Revert adapter changes through a normal reviewed commit and produce a new
 package version; do not overwrite published versions.
 
+## Reviewed ExifTool 13.68 tag change
+
+On December 11, 2026, the upstream `13.68` tag moved from `1cef14ec` to
+[`a0eb57a5`](https://github.com/exiftool/exiftool/commit/a0eb57a5eb9f043bd67530fec6efece88931bb64).
+All four files in that commit match the checksum-verified SourceForge archive
+used by the [1.0.13 build](https://github.com/colorhythm/exiftool-wasm/actions/runs/48652060919).
+The original build log shows that it already installed `Vivo.pm`.
+
+`reviewedRetag` in `release-config.json` records this specific change. It applies
+only when npm's latest and highest stable versions agree, the verified tarball
+matches the recorded integrity, and its manifest matches the checkout byte for
+byte. The plan reports the new tag as `observedTagRevision` and preserves the
+original revision for receipt verification. It cannot authorize a build or
+another npm publish. Any further tag change or archive mismatch requires review.
+
 ## Scheduling and remaining limits
 
 GitHub may delay scheduled jobs. Public-repository schedules also become

@@ -250,6 +250,44 @@ test('source or registry provenance cannot silently change or downgrade an upstr
     await assert.rejects(planRelease({ root, fetch: changed.fetch, environment: {} }), /different archive or Git provenance/);
 });
 
+test('a reviewed tag move preserves the original verified receipt and never schedules a build', async (t) => {
+    const item = publication({ mutate: (manifest) => { manifest.upstream.revision = 'c'.repeat(40); } });
+    const root = await rootFixture(t, { version: item.record.version, manifest: item.manifest });
+    const { fetch } = sources([item]);
+    const options = { root, fetch, environment: {} };
+    const reviewedRetag = {
+        archiveSha256: item.manifest.upstream.sha256,
+        observedRevision: upstream().revision,
+        packageVersion: item.record.version,
+        publishedIntegrity: item.record.dist.integrity,
+        recordedRevision: item.manifest.upstream.revision,
+        upstreamVersion: item.manifest.upstream.version,
+    };
+    const configure = (review) => writeFile(resolve(root, 'release-config.json'), json({ reviewedRetag: review }));
+    await configure(undefined);
+    await assert.rejects(planRelease(options), /manual review/);
+    for (const key of Object.keys(reviewedRetag)) {
+        await configure({ ...reviewedRetag, [key]: 'different' });
+        await assert.rejects(planRelease(options), /manual review/);
+    }
+    await configure(reviewedRetag);
+    const result = await planRelease(options);
+    assert.equal(result.shouldBuild, false);
+    assert.equal(result.shouldRecover, true);
+    assert.equal(result.observedTagRevision, reviewedRetag.observedRevision);
+    assert.deepEqual(result.upstream, item.manifest.upstream);
+    const receipt = await verifyReceipt({ ...options, plan: result });
+    assert.equal(receipt.status, 'verified');
+    assert.deepEqual(receipt.upstream, item.manifest.upstream);
+
+    const prior = publication({ version: '1.0.4', manifest: false });
+    const split = sources([prior, item], { latest: prior.record.version });
+    await assert.rejects(planRelease({ ...options, fetch: split.fetch }), /manual review/);
+    await assert.rejects(planRelease({ ...options, fetch: sources([prior]).fetch }), /manual review/);
+    await writeFile(resolve(root, 'exiftool-build.json'), JSON.stringify(item.manifest));
+    await assert.rejects(planRelease(options), /manual review/);
+});
+
 test('published upstream versions must retain exact string identity', async (t) => {
     const root = await rootFixture(t);
     const source = sources([publication({ mutate: (manifest) => { manifest.upstream.version = 13.6; } })]);

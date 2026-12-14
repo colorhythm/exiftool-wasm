@@ -282,6 +282,21 @@ async function upstreamRevision(version, fetch, environment) {
     throw new Error('The upstream annotated tag chain is too deep.');
 }
 
+async function matchesReviewedRetag(root, observed, published) {
+    const recorded = published.manifest.upstream;
+    if (recorded.revision === observed.revision
+        || !isDeepStrictEqual({ ...recorded, revision: observed.revision }, observed)) return false;
+    const config = JSON.parse(await readFile(resolve(root, 'release-config.json')));
+    return isDeepStrictEqual(config.reviewedRetag, {
+        archiveSha256: observed.sha256,
+        observedRevision: observed.revision,
+        packageVersion: published.version,
+        publishedIntegrity: published.integrity,
+        recordedRevision: recorded.revision,
+        upstreamVersion: observed.version,
+    });
+}
+
 export async function planRelease({ root = ROOT, fetch = globalThis.fetch, version, environment = process.env } = {}) {
     const metadata = JSON.parse(await readFile(resolve(root, 'package.json')));
     if (metadata.name !== PACKAGE_NAME) throw new Error('Unexpected local package identity.');
@@ -293,7 +308,7 @@ export async function planRelease({ root = ROOT, fetch = globalThis.fetch, versi
     const localManifest = localBytes ? JSON.parse(localBytes) : null;
     if (localManifest) validateManifest(localManifest, metadata.version);
     const selected = parseUpstreamVersion(String(version ?? '').trim() || (await request('https://exiftool.org/ver.txt', fetch, environment)).toString());
-    const upstream = {
+    const observed = {
         version: selected,
         url: `https://sourceforge.net/projects/exiftool/files/Image-ExifTool-${selected}.tar.gz`,
         sha256: parseChecksum((await request('https://exiftool.org/checksums.txt', fetch, environment)).toString(), selected),
@@ -308,13 +323,17 @@ export async function planRelease({ root = ROOT, fetch = globalThis.fetch, versi
     for (const candidate of [...new Set([highestVersion, latestVersion])]) {
         published.push({ version: candidate, ...await publishedPackage(registry.versions[candidate], candidate, fetch, environment) });
     }
+    const completed = published.find((item) => item.manifest?.upstream.version === selected);
+    const shouldRecover = Boolean(completed && localBytes?.equals(completed.manifestBytes));
+    // A reviewed tag move can only verify the existing publication. Keep its original receipt identity.
+    const reviewed = published.length === 1 && shouldRecover && await matchesReviewedRetag(root, observed, completed);
+    const upstream = reviewed ? completed.manifest.upstream : observed;
     for (const value of [...published.map((item) => item.manifest), localManifest].filter(Boolean)) {
         if (compareVersions(value.upstream.version, selected) > 0) throw new Error('Refusing to downgrade the recorded ExifTool release.');
         if (value.upstream.version === selected && !isDeepStrictEqual(value.upstream, upstream)) {
             throw new Error('An existing ExifTool release has different archive or Git provenance; manual review is required.');
         }
     }
-    const completed = published.find((item) => item.manifest?.upstream.version === selected);
     const maximum = compareVersions(metadata.version, highestVersion) > 0 ? metadata.version : highestVersion;
     const pending = localManifest?.upstream.version === selected && compareVersions(metadata.version, highestVersion) > 0;
     return {
@@ -322,9 +341,10 @@ export async function planRelease({ root = ROOT, fetch = globalThis.fetch, versi
         packageName: PACKAGE_NAME,
         packageVersion: completed?.version ?? (pending ? metadata.version : nextPatch(maximum)),
         shouldBuild: !completed,
-        shouldRecover: Boolean(completed && localBytes?.equals(completed.manifestBytes)),
+        shouldRecover,
         reason: completed ? 'verified-registry-publication' : pending ? 'retry-unpublished-candidate' : 'unpublished-upstream-release',
         registry: { latestVersion, highestVersion, publishedVersion: completed?.version ?? null },
+        ...(reviewed ? { observedTagRevision: observed.revision } : {}),
         upstream,
     };
 }
